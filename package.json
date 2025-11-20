@@ -9,6 +9,11 @@
     "start": "react-native start",
     "test": "jest"
   },
+  "codegenConfig": {
+    "name": "NativeShareLinkSpec",
+    "type": "modules",
+    "jsSrcsDir": "src/specs"
+  },
   "dependencies": {
     "@react-native/new-app-screen": "0.82.1",
     "@react-navigation/native": "^7.1.20",
