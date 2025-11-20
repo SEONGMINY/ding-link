@@ -18,6 +18,7 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
   private let sheetView = UIView()
   private let grabber = UIView()
   private var folderView: UICollectionView!
+  private var overlayHeightConstraint: NSLayoutConstraint!
   
   // MARK: - State
   private var sharedURLString: String?
@@ -127,17 +128,22 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
     overlayView.alpha = 0.0
     overlayView.addTarget(self, action: #selector(handleCancel), for: .touchUpInside)
     view.addSubview(overlayView)
+    overlayHeightConstraint = overlayView.heightAnchor.constraint(equalToConstant: 0)
     NSLayoutConstraint.activate([
-      overlayView.topAnchor.constraint(equalTo: view.topAnchor),
       overlayView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       overlayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      overlayView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+      overlayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+      overlayHeightConstraint
     ])
   }
   
   private func setupSheet() {
     sheetView.translatesAutoresizingMaskIntoConstraints = false
-    sheetView.backgroundColor = .white
+    sheetView.backgroundColor = UIColor { trait in
+      trait.userInterfaceStyle == .dark
+        ? UIColor(red: 28.0 / 255.0, green: 28.0 / 255.0, blue: 30.0 / 255.0, alpha: 1.0)
+        : UIColor.white
+    }
     sheetView.layer.cornerRadius = 16
     sheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
     sheetView.layer.masksToBounds = true
@@ -269,6 +275,8 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
   
   // MARK: - BottomSheet Animations
   private func presentSheet(animated: Bool) {
+    view.layoutIfNeeded()
+    overlayHeightConstraint.constant = view.bounds.height
     sheetBottomConstraint.constant = 0
     // overlay는 별도의 애니메이션으로 페이드 처리(레이아웃 변화와 분리)
     UIView.animate(withDuration: 0.18, delay: 0, options: [.curveEaseOut], animations: {
@@ -287,6 +295,7 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
   
   private func dismissSheet(animated: Bool, completion: (() -> Void)? = nil) {
     sheetBottomConstraint.constant = sheetHeight
+    overlayHeightConstraint.constant = 0
     // overlay 페이드 아웃을 레이아웃 변화와 분리
     UIView.animate(withDuration: 0.18, delay: 0, options: [.curveEaseIn], animations: {
       self.overlayView.alpha = 0.0
@@ -312,6 +321,7 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
       let offset = max(0, translation.y)
       sheetBottomConstraint.constant = offset
       let progress = min(1.0, offset / sheetHeight)
+      overlayHeightConstraint.constant = view.bounds.height * (1.0 - progress)
       overlayView.alpha = 0.25 * (1.0 - progress)
       view.layoutIfNeeded()
     case .ended, .cancelled:
