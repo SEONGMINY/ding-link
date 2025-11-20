@@ -14,6 +14,7 @@
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		C4785DA72ECCCADA004657DC /* ShareIntent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C4785D9D2ECCCADA004657DC /* ShareIntent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C4785DBA2ECF607F004657DC /* RCTNativeShareLink.mm in Sources */ = {isa = PBXBuildFile; fileRef = C4785DB92ECF607F004657DC /* RCTNativeShareLink.mm */; };
+		C4785DC42ECF6CEE004657DC /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4785DC32ECF6CDE004657DC /* ShareViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,9 +51,14 @@
 		5DCACB8F33CDC322A6C60F78 /* libPods-ding.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ding.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = ding/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = ding/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		C40AC61A2ECF7A0A00D8BB8E /* ding.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = ding.entitlements; path = ding/ding.entitlements; sourceTree = "<group>"; };
 		C4785D9D2ECCCADA004657DC /* ShareIntent.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareIntent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C4785DB82ECF607F004657DC /* RCTNativeShareLink.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RCTNativeShareLink.h; sourceTree = "<group>"; };
 		C4785DB92ECF607F004657DC /* RCTNativeShareLink.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = RCTNativeShareLink.mm; sourceTree = "<group>"; };
+		C4785DBE2ECF6CDE004657DC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = MainInterface.storyboard; sourceTree = "<group>"; };
+		C4785DC12ECF6CDE004657DC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C4785DC22ECF6CDE004657DC /* ShareIntent.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareIntent.entitlements; sourceTree = "<group>"; };
+		C4785DC32ECF6CDE004657DC /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -78,6 +84,7 @@
 		13B07FAE1A68108700A75B9A /* ding */ = {
 			isa = PBXGroup;
 			children = (
+				C40AC61A2ECF7A0A00D8BB8E /* ding.entitlements */,
 				C4785DB72ECF6061004657DC /* NativeShareLink */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
@@ -140,6 +147,10 @@
 		C4785D9E2ECCCADA004657DC /* ShareIntent */ = {
 			isa = PBXGroup;
 			children = (
+				C4785DC02ECF6CDE004657DC /* Base.lproj */,
+				C4785DC12ECF6CDE004657DC /* Info.plist */,
+				C4785DC22ECF6CDE004657DC /* ShareIntent.entitlements */,
+				C4785DC32ECF6CDE004657DC /* ShareViewController.swift */,
 			);
 			path = ShareIntent;
 			sourceTree = "<group>";
@@ -151,6 +162,14 @@
 				C4785DB92ECF607F004657DC /* RCTNativeShareLink.mm */,
 			);
 			path = NativeShareLink;
+			sourceTree = "<group>";
+		};
+		C4785DC02ECF6CDE004657DC /* Base.lproj */ = {
+			isa = PBXGroup;
+			children = (
+				C4785DBF2ECF6CDE004657DC /* MainInterface.storyboard */,
+			);
+			path = Base.lproj;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -342,6 +361,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C4785DC42ECF6CEE004657DC /* ShareViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -355,6 +375,17 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		C4785DBF2ECF6CDE004657DC /* MainInterface.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				C4785DBE2ECF6CDE004657DC /* Base */,
+			);
+			name = MainInterface.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -362,6 +393,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = ding/ding.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3BP2TY2V72;
 				ENABLE_BITCODE = NO;
@@ -379,7 +411,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.minylee.dinglink;
 				PRODUCT_NAME = ding;
-				SWIFT_OBJC_BRIDGING_HEADER = "ShareLink/ding-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -392,6 +423,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = ding/ding.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3BP2TY2V72;
 				INFOPLIST_FILE = ding/Info.plist;
@@ -408,7 +440,6 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.minylee.dinglink;
 				PRODUCT_NAME = ding;
-				SWIFT_OBJC_BRIDGING_HEADER = "ShareLink/ding-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -580,7 +611,7 @@
 				INFOPLIST_FILE = ShareIntent/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ShareIntent;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -595,7 +626,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "ShareLink/ShareIntent-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -625,7 +656,7 @@
 				INFOPLIST_FILE = ShareIntent/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ShareIntent;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -639,7 +670,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "ShareLink/ShareIntent-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

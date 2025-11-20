@@ -55,7 +55,8 @@ static NSString *const RCTNativeShareLinkKey = @"pendingSharedLinks";
   resolve(nil);
 }
 
-+ (NSString *)moduleName {
++ (NSString *)moduleName
+{
   return @"NativeShareLink";
 }
 

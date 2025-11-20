@@ -191,6 +191,8 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
       folderView.trailingAnchor.constraint(equalTo: sheetView.trailingAnchor),
       folderView.heightAnchor.constraint(equalToConstant: 100)
     ])
+
+    folderView.reloadData()
   }
   
   // MARK: - Actions
@@ -365,11 +367,14 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
 final class FolderCell: UICollectionViewCell {
   static let reuseIdentifier = "FolderCell"
 
-  private let iconView: UIImageView = {
-    let iconView = UIImageView()
-    iconView.contentMode = .scaleAspectFit
-    iconView.clipsToBounds = true
-    return iconView
+  private let iconView: UIView = {
+    let view = UIView()
+    view.backgroundColor = UIColor.secondarySystemBackground
+    view.layer.cornerRadius = 12
+    view.layer.masksToBounds = true
+    view.layer.borderWidth = 1
+    view.layer.borderColor = UIColor.separator.cgColor
+    return view
   }()
 
   private let nameLabel: UILabel = {
@@ -400,7 +405,7 @@ final class FolderCell: UICollectionViewCell {
       nameLabel.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor)
     ])
 
-    iconView.image = UIImage(named: "folderIcon")
+    // 간단한 네모 아이콘을 구성하므로 별도 이미지가 없어도 된다.
   }
 
   required init?(coder: NSCoder) {
