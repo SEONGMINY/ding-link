@@ -12,21 +12,27 @@ import UniformTypeIdentifiers
 
 let folders = ["전체", "여행", "맛집", "숙소", "지역", "개발&테스트", "폴더1"]
 
-final class ShareViewController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+final class ShareViewController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UITextViewDelegate {
   // MARK: - UI
   private let overlayView = UIControl()
   private let sheetView = UIView()
   private let grabber = UIView()
   private var folderView: UICollectionView!
+  private let noteTitleLabel = UILabel()
+  private let noteTextView = UITextView()
+  private let notePlaceholderLabel = UILabel()
+  private let noteCounterLabel = UILabel()
   private var overlayHeightConstraint: NSLayoutConstraint!
   
   // MARK: - State
   private var sharedURLString: String?
   private var sharedTitle: String?
+  private var sharedThumbnailURLString: String?
   private var sheetBottomConstraint: NSLayoutConstraint!
   
-  private let sheetHeight: CGFloat = 180
+  private let sheetHeight: CGFloat = 320
   private var selectedFolderName: String?
+  private let noteMaxLength: Int = 200
   
   // MARK: - Lifecycle
   override func loadView() {
@@ -65,6 +71,11 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
             guard let self = self else { return }
             if let url = value as? URL {
               self.sharedURLString = url.absoluteString
+              // URL을 확보한 즉시 썸네일 후보 URL을 비동기 추출합니다.
+              self.fetchThumbnailURL(from: url) { [weak self] thumbnailURL in
+                guard let self = self else { return }
+                self.sharedThumbnailURLString = thumbnailURL?.absoluteString
+              }
             }
           }
           continue
@@ -83,9 +94,21 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
 
               if self.sharedURLString == nil, let detectedURL {
                 self.sharedURLString = detectedURL
+                if let base = URL(string: detectedURL) {
+                  self.fetchThumbnailURL(from: base) { [weak self] thumbnailURL in
+                    guard let self = self else { return }
+                    self.sharedThumbnailURLString = thumbnailURL?.absoluteString
+                  }
+                }
               } else if self.sharedURLString == nil, URL(string: trimmed) != nil {
                 // 텍스트 자체가 URL인 경우
                 self.sharedURLString = trimmed
+                if let base = URL(string: trimmed) {
+                  self.fetchThumbnailURL(from: base) { [weak self] thumbnailURL in
+                    guard let self = self else { return }
+                    self.sharedThumbnailURLString = thumbnailURL?.absoluteString
+                  }
+                }
               }
 
               // URL 부분을 제외한 텍스트를 제목 후보로 사용
@@ -174,6 +197,38 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
   }
   
   private func setupContent() {
+    // 메모 섹션 UI 구성
+    noteTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+    noteTitleLabel.text = "메모"
+    noteTitleLabel.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+    noteTitleLabel.textColor = .label
+    sheetView.addSubview(noteTitleLabel)
+
+    noteTextView.translatesAutoresizingMaskIntoConstraints = false
+    noteTextView.delegate = self
+    noteTextView.backgroundColor = UIColor.secondarySystemBackground
+    noteTextView.textColor = .label
+    noteTextView.font = UIFont.systemFont(ofSize: 14)
+    noteTextView.layer.cornerRadius = 8
+    noteTextView.layer.masksToBounds = true
+    noteTextView.layer.borderWidth = 1
+    noteTextView.layer.borderColor = UIColor.separator.cgColor
+    noteTextView.textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 24, right: 8) // 아래 카운터 영역 확보
+    sheetView.addSubview(noteTextView)
+
+    notePlaceholderLabel.translatesAutoresizingMaskIntoConstraints = false
+    notePlaceholderLabel.text = "메모를 입력하세요"
+    notePlaceholderLabel.textColor = UIColor.placeholderText
+    notePlaceholderLabel.font = UIFont.systemFont(ofSize: 14)
+    notePlaceholderLabel.isUserInteractionEnabled = false
+    noteTextView.addSubview(notePlaceholderLabel)
+
+    noteCounterLabel.translatesAutoresizingMaskIntoConstraints = false
+    noteCounterLabel.text = "0/\(noteMaxLength)"
+    noteCounterLabel.font = UIFont.systemFont(ofSize: 12)
+    noteCounterLabel.textColor = UIColor.secondaryLabel
+    sheetView.addSubview(noteCounterLabel)
+
     // 폴더 선택 영역: 가로 스크롤 컬렉션 뷰
     let layout = UICollectionViewFlowLayout()
     layout.scrollDirection = .horizontal
@@ -192,10 +247,27 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
     sheetView.addSubview(folderView)
 
     NSLayoutConstraint.activate([
+      // 폴더 영역 먼저
       folderView.topAnchor.constraint(equalTo: grabber.bottomAnchor, constant: 12),
       folderView.leadingAnchor.constraint(equalTo: sheetView.leadingAnchor),
       folderView.trailingAnchor.constraint(equalTo: sheetView.trailingAnchor),
-      folderView.heightAnchor.constraint(equalToConstant: 100)
+      folderView.heightAnchor.constraint(equalToConstant: 100),
+
+      // 폴더 아래 메모 섹션
+      noteTitleLabel.topAnchor.constraint(equalTo: folderView.bottomAnchor, constant: 12),
+      noteTitleLabel.leadingAnchor.constraint(equalTo: sheetView.leadingAnchor, constant: 16),
+      noteTitleLabel.trailingAnchor.constraint(lessThanOrEqualTo: sheetView.trailingAnchor, constant: -16),
+
+      noteTextView.topAnchor.constraint(equalTo: noteTitleLabel.bottomAnchor, constant: 8),
+      noteTextView.leadingAnchor.constraint(equalTo: sheetView.leadingAnchor, constant: 16),
+      noteTextView.trailingAnchor.constraint(equalTo: sheetView.trailingAnchor, constant: -16),
+      noteTextView.heightAnchor.constraint(equalToConstant: 90),
+
+      notePlaceholderLabel.topAnchor.constraint(equalTo: noteTextView.topAnchor, constant: 8),
+      notePlaceholderLabel.leadingAnchor.constraint(equalTo: noteTextView.leadingAnchor, constant: 12),
+
+      noteCounterLabel.trailingAnchor.constraint(equalTo: noteTextView.trailingAnchor, constant: -8),
+      noteCounterLabel.bottomAnchor.constraint(equalTo: noteTextView.bottomAnchor, constant: -6)
     ])
 
     folderView.reloadData()
@@ -231,9 +303,15 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
     ]
     if let t = title { payload["title"] = t }
     payload["folder"] = folderName
+    let trimmedNote = noteTextView.text.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmedNote.isEmpty {
+      payload["note"] = trimmedNote
+    }
     
-    // 1) 썸네일 URL 기록
-    // TODO: 필요 시 LinkPresentation이나 메타 태그 파싱을 통해 thumbnailUrl을 추출하도록 개선하세요.
+    // 1) 썸네일 이미지 URL 기록 (이미지 자체 저장 아님)
+    if let thumbnail = sharedThumbnailURLString, !thumbnail.isEmpty {
+      payload["thumbnailUrl"] = thumbnail
+    }
     
     // 2) 파비콘 URL 기록
     // 정확한 아이콘이 필요하면 앱에서 faviconUrl을 받아 네트워크로 확보하세요.
@@ -246,11 +324,112 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
     payload["id"] = id
     let key = "pendingSharedLinks"
     var pending = sharedDefaults.array(forKey: key) as? [[String: Any]] ?? []
-    pending.append(payload)
+    // 최신 데이터가 맨 앞에 오도록 삽입
+    pending.insert(payload, at: 0)
     sharedDefaults.set(pending, forKey: key)
     sharedDefaults.synchronize()
     
     finish(cancel: false)
+  }
+
+  // MARK: - UITextViewDelegate (메모 입력)
+  func textViewDidChange(_ textView: UITextView) {
+    let hasText = !(textView.text ?? "").isEmpty
+    notePlaceholderLabel.isHidden = hasText || textView.markedTextRange != nil
+    let count = textView.text.count
+    noteCounterLabel.text = "\(min(count, noteMaxLength))/\(noteMaxLength)"
+    if count > noteMaxLength {
+      // 초과 시 잘라내기 (조합 중인 경우는 제외)
+      if textView.markedTextRange == nil {
+        let limited = String(textView.text.prefix(noteMaxLength))
+        textView.text = limited
+        noteCounterLabel.text = "\(noteMaxLength)/\(noteMaxLength)"
+      }
+    }
+  }
+
+  func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+    // 한글 등 조합 중 입력은 길이 제한 검사에서 제외
+    if textView.markedTextRange != nil { return true }
+    guard let current = textView.text, let swiftRange = Range(range, in: current) else { return true }
+    let newText = current.replacingCharacters(in: swiftRange, with: text)
+    return newText.count <= noteMaxLength
+  }
+
+  // MARK: - Thumbnail URL Fetching
+  private func fetchThumbnailURL(from url: URL, completion: @escaping (URL?) -> Void) {
+    // 네트워크 비용과 시간 제한을 고려하여 매우 짧은 타임아웃으로 HTML 메타 태그만 스캔합니다.
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 2.0
+    request.cachePolicy = .reloadIgnoringLocalCacheData
+    request.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
+
+    let config = URLSessionConfiguration.ephemeral
+    config.timeoutIntervalForRequest = 2.0
+    config.timeoutIntervalForResource = 3.0
+    let session = URLSession(configuration: config)
+
+    let task = session.dataTask(with: request) { [weak self] data, response, error in
+      guard let self = self else { return }
+      guard error == nil, let data, data.count > 0 else {
+        completion(nil)
+        return
+      }
+      guard let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
+        completion(nil)
+        return
+      }
+      let url = self.extractThumbnailURL(in: html, baseURL: url)
+      completion(url)
+    }
+    task.resume()
+  }
+
+  private func extractThumbnailURL(in html: String, baseURL: URL) -> URL? {
+    // 대표적인 메타 태그 우선순위: og:image, og:image:secure_url, twitter:image, twitter:image:src
+    let patterns: [String] = [
+      "<meta[^>]+property=\\\"og:image\\\"[^>]+content=\\\"([^\\\"]+)\\\"",
+      "<meta[^>]+property=\\\"og:image:secure_url\\\"[^>]+content=\\\"([^\\\"]+)\\\"",
+      "<meta[^>]+name=\\\"twitter:image\\\"[^>]+content=\\\"([^\\\"]+)\\\"",
+      "<meta[^>]+name=\\\"twitter:image:src\\\"[^>]+content=\\\"([^\\\"]+)\\\""
+    ]
+
+    for pattern in patterns {
+      if let urlString = firstMatch(in: html, pattern: pattern) {
+        let decoded = htmlEntityDecoded(urlString)
+        if let absolute = absoluteURL(from: decoded, baseURL: baseURL) { return absolute }
+      }
+    }
+    return nil
+  }
+
+  private func firstMatch(in text: String, pattern: String) -> String? {
+    guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators]) else { return nil }
+    let range = NSRange(location: 0, length: (text as NSString).length)
+    guard let match = regex.firstMatch(in: text, options: [], range: range), match.numberOfRanges >= 2 else { return nil }
+    let ns = text as NSString
+    let value = ns.substring(with: match.range(at: 1))
+    return value
+  }
+
+  private func absoluteURL(from string: String, baseURL: URL) -> URL? {
+    // 절대 URL이면 그대로 반환, 상대 경로면 base를 기준으로 절대화
+    if let u = URL(string: string), u.scheme != nil { return u }
+    return URL(string: string, relativeTo: baseURL)?.absoluteURL
+  }
+
+  private func htmlEntityDecoded(_ string: String) -> String {
+    // 간단한 디코딩만 수행 (필요 최소한)
+    var result = string
+    let entities: [String: String] = [
+      "&amp;": "&",
+      "&quot;": "\"",
+      "&#39;": "'",
+      "&lt;": "<",
+      "&gt;": ">"
+    ]
+    for (k, v) in entities { result = result.replacingOccurrences(of: k, with: v) }
+    return result
   }
   
   private func finish(cancel: Bool) {

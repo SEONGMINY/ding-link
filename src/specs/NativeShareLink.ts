@@ -7,6 +7,8 @@ type SharedLink = {
   title?: string;
   folder?: string;
   faviconUrl?: string;
+  thumbnailUrl?: string;
+  note?: string;
   createdAt: string;
 };
 
