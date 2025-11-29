@@ -23,7 +23,8 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
   private let notePlaceholderLabel = UILabel()
   private let noteCounterLabel = UILabel()
   private var overlayHeightConstraint: NSLayoutConstraint!
-  
+  private var sheetHeightConstraint: NSLayoutConstraint!
+
   // MARK: - State
   private var sharedURLString: String?
   private var sharedTitle: String?
@@ -179,11 +180,12 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
     view.addSubview(sheetView)
     
     sheetBottomConstraint = sheetView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: sheetHeight)
-    
+    sheetHeightConstraint = sheetView.heightAnchor.constraint(equalToConstant: sheetHeight)
+
     NSLayoutConstraint.activate([
       sheetView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       sheetView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      sheetView.heightAnchor.constraint(equalToConstant: sheetHeight),
+      sheetHeightConstraint,
       sheetBottomConstraint,
       
       grabber.topAnchor.constraint(equalTo: sheetView.topAnchor, constant: 8),
@@ -525,9 +527,22 @@ final class ShareViewController: UIViewController, UICollectionViewDataSource, U
   
   @objc private func keyboardChange(_ note: Notification) {
     guard let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
-    let keyboardHeight = max(0, view.bounds.height - end.origin.y)
-    sheetBottomConstraint.constant = keyboardHeight == 0 ? 0 : keyboardHeight
-    UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
+    let duration = (note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+    let curve = (note.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt) ?? 7
+
+    // 키보드 프레임을 view 좌표계로 변환
+    let keyboardFrameInView = view.convert(end, from: nil)
+    let keyboardHeight = max(0, view.bounds.height - keyboardFrameInView.origin.y)
+
+    // 키보드가 올라오면 sheet를 위로 올림 (음수 값 사용)
+    sheetBottomConstraint.constant = keyboardHeight > 0 ? -keyboardHeight : 0
+
+    UIView.animate(
+      withDuration: duration,
+      delay: 0,
+      options: UIView.AnimationOptions(rawValue: curve << 16),
+      animations: { self.view.layoutIfNeeded() }
+    )
   }
   
   // MARK: - CollectionView DataSource/Delegate
