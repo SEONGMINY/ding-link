@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "description": "스킬 자동 활성화 트리거 설정",
+  "skills": {
+    "skill-developer": {
+      "type": "domain",
+      "enforcement": "suggest",
+      "priority": "high",
+      "description": "스킬 생성 및 관리 메타 스킬",
+      "promptTriggers": {
+        "keywords": [
+          "스킬 생성",
+          "스킬 만들",
+          "스킬 추가",
+          "훅 시스템",
+          "훅 만들",
+          "트리거 설정"
+        ],
+        "intentPatterns": [
+          "스킬.*?(만들|생성|추가|수정)",
+          "훅.*?(만들|생성|추가)"
+        ]
+      }
+    },
+    "react-native-dev-guidelines": {
+      "type": "guardrail",
+      "enforcement": "suggest",
+      "priority": "high",
+      "description": "React Native 개발 가이드라인 (iOS 전용)",
+      "promptTriggers": {
+        "keywords": [
+          "컴포넌트",
+          "애니메이션",
+          "제스처",
+          "네이티브 모듈",
+          "화면",
+          "스크린",
+          "레이아웃",
+          "리애니메이티드",
+          "워클릿",
+          "공유 값"
+        ],
+        "intentPatterns": [
+          "(만들|생성|추가).*?(컴포넌트|화면|애니메이션)",
+          "(어떻게|방법).*?(컴포넌트|애니메이션|제스처)"
+        ]
+      },
+      "fileTriggers": {
+        "pathPatterns": [
+          "src/**/*.tsx",
+          "src/**/*.ts",
+          "ios/**/*.swift",
+          "ios/**/*.mm"
+        ],
+        "contentPatterns": [
+          "useSharedValue",
+          "useAnimatedStyle",
+          "'worklet'",
+          "Gesture\\.",
+          "scheduledOnRN"
+        ]
+      }
+    }
+  }
+}
